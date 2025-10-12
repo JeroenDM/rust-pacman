@@ -1,10 +1,17 @@
-pub struct Matrix<T: Clone + Copy> {
+pub struct Matrix<T>
+where
+    T: Clone + Copy + PartialEq,
+{
     data: Vec<T>,
     nrows: usize,
     ncols: usize,
 }
 
-impl<T: Clone + Copy> Matrix<T> {
+#[allow(dead_code)]
+impl<T> Matrix<T>
+where
+    T: Clone + Copy + PartialEq,
+{
     pub fn fill(nrows: usize, ncols: usize, init: T) -> Self {
         Self {
             data: vec![init; nrows * ncols],
@@ -37,6 +44,18 @@ impl<T: Clone + Copy> Matrix<T> {
     pub fn set(&mut self, row: usize, col: usize, value: T) {
         self.data[row * self.ncols + col] = value;
     }
+
+    pub fn find(&self, value: T) -> Option<(usize, usize)> {
+        self.data
+            .iter()
+            .enumerate()
+            .find(|(_, x)| **x == value)
+            .map(|(idx, _)| div_rem(idx, self.ncols))
+    }
+}
+
+fn div_rem(x: usize, y: usize) -> (usize, usize) {
+    (x / y, x % y)
 }
 
 #[cfg(test)]
@@ -63,5 +82,12 @@ mod test {
 
         m.set(2, 1, 99);
         assert_eq!(m.get(2, 1), 99);
+    }
+
+    #[test]
+    fn test_find() {
+        let m = Matrix::from_vec(3, 2, vec![1, 2, 3, 4, 5, 6]);
+        assert_eq!(m.find(5), Some((2, 0)));
+        assert_eq!(m.find(6), Some((2, 1)));
     }
 }
